@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+credentials.json
+data/spotify_token.json
+data/google_token.json
+
+# Cached data (contains personal listening/calendar data)
+data/raw/
+data/focusflow.db
+data/unified_timeline.csv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
