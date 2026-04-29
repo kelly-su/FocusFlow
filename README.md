@@ -151,40 +151,6 @@ Run `python pipeline.py` 2–3 times daily to accumulate listening history. The 
 
 ---
 
-## Project Structure
-
-```
-FocusFlow/
-├── extractors/
-│   ├── spotify_extractor.py    # Spotify OAuth + data extraction
-│   └── calendar_extractor.py   # Google Calendar OAuth + extraction
-├── transformers/
-│   ├── context_classifier.py   # Rule-based calendar event classifier
-│   └── overlap_engine.py       # Timestamp unification + genre mapping
-├── dashboard/
-│   └── app.py                  # Streamlit dashboard (4 tabs)
-├── .streamlit/
-│   └── config.toml             # Streamlit theme config
-├── pipeline.py                 # ETL orchestrator
-├── config.py                   # Centralized configuration
-├── requirements.txt
-├── .env.example                # Environment variable template
-└── .gitignore
-```
-
----
-
-## Skills Demonstrated
-
-- **API Engineering** — OAuth 2.0 flows, REST API consumption, pagination, rate limiting, error handling
-- **Data Engineering** — ETL pipeline design, schema normalization, timestamp alignment, incremental loading, deduplication
-- **Data Analysis** — Cross-system correlation, genre segmentation by context, time-series pattern detection, auto-generated insights
-- **Database Design** — Relational schema, unified timeline model
-- **Visualization** — Interactive Streamlit dashboard with Plotly, dark/light theming
-- **Software Engineering** — Modular architecture, config management, environment isolation, documentation
-
----
-
 ## Contact
 
 **Kelly Su**
