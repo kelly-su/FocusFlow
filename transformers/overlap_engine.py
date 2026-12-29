@@ -61,7 +61,7 @@ def _simplify_genre(raw_genres):
 # Manual artist → genre mapping for known artists.
 # This serves as the primary genre source and is more accurate than
 # API-sourced tags. For unknown artists, the pipeline falls back to
-# MusicBrainz API or Spotify artist genres if available.
+# Spotify artist genres if available.
 ARTIST_GENRE_MAP = {
     # Worship / Christian
     "CityAlight": "Worship",
@@ -103,7 +103,7 @@ def _get_genre_for_artist(artist_name, artist_id, genre_cache):
     """
     Get genre for an artist using this priority:
     1. Manual mapping (most accurate)
-    2. Cached API data (Spotify or MusicBrainz)
+    2. Cached Spotify genres
     3. Fallback to 'Other'
     """
     # 1. Check manual map

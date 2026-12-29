@@ -16,7 +16,7 @@ By unifying two APIs with fundamentally different data models — Spotify's poin
 - Does your listening behavior shift on meeting-heavy days vs. unstructured days?
 - What does your "productivity soundtrack" actually look like compared to your leisure listening?
 
-These are the same cross-system data unification challenges that modern RevOps and data infrastructure platforms solve when connecting tools like HubSpot, Gong, and Zendesk.
+
 
 ---
 
@@ -39,7 +39,7 @@ These are the same cross-system data unification challenges that modern RevOps a
          ▼                         ▼
 ┌──────────────────────────────────────────────┐
 │              Transform Layer                  │
-│  • Context Classifier (rule-based NLP)        │
+│  • Context Classifier (regex rules)           │
 │  • Genre Mapper (manual + API fallback)       │
 │  • Overlap Engine (timestamp intersection)    │
 └──────────────────────┬───────────────────────┘
@@ -75,17 +75,21 @@ The interactive dashboard has four views:
 
 ## Key Technical Challenges
 
-**Timestamp Intersection Across Data Models**
+**Timestamp Intersection Across Data Models:**
+
 Spotify returns discrete point-in-time events ("played at 2:32 PM"). Google Calendar returns time ranges ("meeting from 2:00–3:00 PM"). The overlap engine computes whether each track's play window intersects with any calendar event's time range, handling timezone normalization across both APIs.
 
-**Context Classification from Unstructured Text**
+**Context Classification from Unstructured Text:**
+
 Calendar event titles are freeform. The pipeline uses a rule-based classifier with regex patterns and heuristics to categorize events into context types (meeting, focus, personal, transit, class, community), with attendee count as a fallback signal.
 
-**Genre Resolution Without Deprecated Endpoints**
-Spotify deprecated the Audio Features and Artists endpoints for new apps. FocusFlow uses a layered approach: a curated artist-genre mapping as the primary source, with Spotify API and MusicBrainz as fallbacks for unknown artists.
+**Genre Resolution From Limited Data:**
 
-**Incremental Data Collection**
-Spotify only exposes the last 50 recently played tracks. The pipeline supports daily incremental extraction with deduplication, accumulating listening history over time.
+Spotify's genre data is limited, so FocusFlow checks a small hand-written artist-to-genre map first, then genres from Spotify's artist endpoint. Artists found in neither are labeled "Other".
+
+**Incremental Data Collection:**
+
+Spotify only returns the last 50 plays. Each run adds new plays to a local history and skips duplicates.
 
 ---
 
@@ -96,7 +100,7 @@ Spotify only exposes the last 50 recently played tracks. The pipeline supports d
 | Language | Python 3.11+ |
 | APIs | Spotify Web API, Google Calendar API (OAuth 2.0) |
 | Data Processing | pandas |
-| Database | SQLite (PostgreSQL-ready) |
+| Database | SQLite |
 | Dashboard | Streamlit, Plotly |
 | Orchestration | CLI pipeline with modular extractors |
 
@@ -112,7 +116,7 @@ Spotify only exposes the last 50 recently played tracks. The pipeline supports d
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/FocusFlow.git
+git clone https://github.com/kelly-su/FocusFlow.git
 cd FocusFlow
 python3 -m venv venv
 source venv/bin/activate
@@ -149,12 +153,18 @@ streamlit run dashboard/app.py
 
 Run `python pipeline.py` 2–3 times daily to accumulate listening history. The more data you collect, the richer the insights become.
 
+## Known Limitations
+
+- Calendar history covers only the last 30 days by default, so older plays can lose their context on a re-run. Use `--days` to extend it.
+- When a song overlaps two events, the earlier event wins, even if the overlap is shorter.
+- The event classifier uses keyword rules, and its accuracy has not been measured yet.
+
 ---
 
 ## Contact
 
-**Kelly Su**
-University of Southern California — Viterbi School of Engineering
-Computer Science & Business Administration, Class of 2026
+**Kelly Su**<br>
+University of Southern California — Viterbi School of Engineering<br>
+MS Computer Science, expected December 2028
 
-[GitHub](https://github.com/kelly-su=) · [LinkedIn](https://linkedin.com/in/kellylsu) · klsu@usc.edu
+[GitHub](https://github.com/kelly-su) · [LinkedIn](https://linkedin.com/in/kellylsu) · klsu@usc.edu
