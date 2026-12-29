@@ -37,7 +37,7 @@ def load_data():
     conn.close()
     if df.empty: return df
     df["played_at"] = pd.to_datetime(df["played_at"], utc=True).dt.tz_convert(config.LOCAL_TZ)
-    df["day_name"] = df["played_at"].dt.day_name()
+    df["date"] = pd.to_datetime(df["date"]).dt.date
     if "genre" not in df.columns: df["genre"] = "Other"
     df["genre"] = df["genre"].fillna("Other")
     return df
