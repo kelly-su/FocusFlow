@@ -36,14 +36,15 @@ def load_data():
     df = pd.read_sql("SELECT * FROM unified_timeline", conn)
     conn.close()
     if df.empty: return df
-    df["played_at"] = pd.to_datetime(df["played_at"], utc=True)
-    df["date"] = pd.to_datetime(df["date"]).dt.date
-    df["hour_of_day"] = df["played_at"].dt.hour
-    df["day_of_week"] = df["played_at"].dt.weekday
+    df["played_at"] = pd.to_datetime(df["played_at"], utc=True).dt.tz_convert(config.LOCAL_TZ)
     df["day_name"] = df["played_at"].dt.day_name()
     if "genre" not in df.columns: df["genre"] = "Other"
     df["genre"] = df["genre"].fillna("Other")
     return df
+
+def to_local_naive(ts):
+    """Convert a timestamp to local time, then drop the offset so Plotly draws it as-is."""
+    return pd.to_datetime(ts, utc=True).tz_convert(config.LOCAL_TZ).tz_localize(None)
 
 def filter_by_date_range(df, dr):
     if df.empty: return df
@@ -206,12 +207,12 @@ with tab1:
         if cal_file.exists():
             for ev in json.loads(cal_file.read_text()):
                 try:
-                    if pd.to_datetime(ev["start_time"]).date()==sel_date: day_events.append(ev)
+                    if to_local_naive(ev["start_time"]).date()==sel_date: day_events.append(ev)
                 except: continue
         fig = go.Figure()
         for ev in day_events:
             try:
-                s=pd.to_datetime(ev["start_time"]); e=pd.to_datetime(ev["end_time"])
+                s=to_local_naive(ev["start_time"]); e=to_local_naive(ev["end_time"])
                 from transformers.context_classifier import classify_event
                 ctx=classify_event(ev); color=CONTEXT_COLORS.get(ctx,"#C7CEEA")
                 fig.add_shape(type="rect",x0=s,x1=e,y0=0,y1=1,yref="paper",fillcolor=color,opacity=0.3,layer="below",line_width=0)
@@ -219,7 +220,7 @@ with tab1:
             except: continue
         ddf=ddf.sort_values("played_at")
         colors=[CONTEXT_COLORS.get(c,"#ccc") for c in ddf["context_type"]]
-        fig.add_trace(go.Scatter(x=ddf["played_at"],y=[0.45]*len(ddf),mode="markers",marker=dict(size=12,color=colors,line=dict(width=1.5,color=BG_CARD)),
+        fig.add_trace(go.Scatter(x=ddf["played_at"].dt.tz_localize(None),y=[0.45]*len(ddf),mode="markers",marker=dict(size=12,color=colors,line=dict(width=1.5,color=BG_CARD)),
             hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]}<br>%{customdata[3]}<extra></extra>",
             customdata=list(zip(ddf["track_name"],ddf["artist_name"],ddf["genre"],ddf["played_at"].dt.strftime("%I:%M %p")))))
         fig.update_layout(**base_layout(height=300),showlegend=False,yaxis=dict(visible=False,range=[0,1]),xaxis=dict(tickformat="%I %p",gridcolor=PLOT_GRID,tickfont=dict(size=10,color=PLOT_TEXT),linecolor=BORDER))
