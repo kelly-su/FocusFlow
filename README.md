@@ -39,7 +39,7 @@ By unifying two APIs with fundamentally different data models — Spotify's poin
          ▼                         ▼
 ┌──────────────────────────────────────────────┐
 │              Transform Layer                  │
-│  • Context Classifier (regex rules)        │
+│  • Context Classifier (regex rules)           │
 │  • Genre Mapper (manual + API fallback)       │
 │  • Overlap Engine (timestamp intersection)    │
 └──────────────────────┬───────────────────────┘
@@ -75,16 +75,20 @@ The interactive dashboard has four views:
 
 ## Key Technical Challenges
 
-**Timestamp Intersection Across Data Models**
+**Timestamp Intersection Across Data Models:**
+
 Spotify returns discrete point-in-time events ("played at 2:32 PM"). Google Calendar returns time ranges ("meeting from 2:00–3:00 PM"). The overlap engine computes whether each track's play window intersects with any calendar event's time range, handling timezone normalization across both APIs.
 
-**Context Classification from Unstructured Text**
+**Context Classification from Unstructured Text:**
+
 Calendar event titles are freeform. The pipeline uses a rule-based classifier with regex patterns and heuristics to categorize events into context types (meeting, focus, personal, transit, class, community), with attendee count as a fallback signal.
 
-**Genre Resolution Without Deprecated Endpoints**
+**Genre Resolution From Limited Data:**
+
 Spotify's genre data is limited, so FocusFlow checks a small hand-written artist-to-genre map first, then genres from Spotify's artist endpoint. Artists found in neither are labeled "Other".
 
-**Incremental Data Collection**
+**Incremental Data Collection:**
+
 Spotify only returns the last 50 plays. Each run adds new plays to a local history and skips duplicates.
 
 ---
@@ -159,8 +163,8 @@ Run `python pipeline.py` 2–3 times daily to accumulate listening history. The 
 
 ## Contact
 
-**Kelly Su**
-University of Southern California — Viterbi School of Engineering
-MS Computer Science, December 2028
+**Kelly Su**<br>
+University of Southern California — Viterbi School of Engineering<br>
+MS Computer Science, expected December 2028
 
 [GitHub](https://github.com/kelly-su) · [LinkedIn](https://linkedin.com/in/kellylsu) · klsu@usc.edu
