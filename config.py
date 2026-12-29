@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -21,6 +22,9 @@ SPOTIFY_TOKEN_FILE = DATA_DIR / "spotify_token.json"
 GOOGLE_CREDENTIALS_FILE = PROJECT_ROOT / "credentials.json"
 GOOGLE_TOKEN_FILE = DATA_DIR / "google_token.json"
 GOOGLE_SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
+
+# Timezone used for hours, days and dates (timestamps are stored in UTC)
+LOCAL_TZ = ZoneInfo(os.getenv("LOCAL_TIMEZONE", "America/Los_Angeles"))
 
 # Database config
 DB_TYPE = os.getenv("DB_TYPE", "sqlite")

@@ -189,6 +189,7 @@ def build_unified_timeline():
 
     for play in spotify_plays:
         played_at = parse_iso_to_utc(play["played_at"])
+        played_at_local = played_at.astimezone(config.LOCAL_TZ)
 
         # Compute the play window: played_at → played_at + track duration
         duration_ms = play.get("duration_ms", 0)
@@ -225,10 +226,10 @@ def build_unified_timeline():
             "event_start": matching_event["start"] if matching_event else None,
             "event_end": matching_event["end"] if matching_event else None,
             # Derived time features
-            "day_of_week": played_at.weekday(),
-            "day_name": played_at.strftime("%A"),
-            "hour_of_day": played_at.hour,
-            "date": played_at.date(),
+            "day_of_week": played_at_local.weekday(),
+            "day_name": played_at_local.strftime("%A"),
+            "hour_of_day": played_at_local.hour,
+            "date": played_at_local.date(),
         }
         unified_rows.append(row)
 
