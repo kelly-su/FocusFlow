@@ -1,4 +1,5 @@
 # FocusFlow
+[![Tests](https://github.com/kelly-su/FocusFlow/actions/workflows/tests.yml/badge.svg)](https://github.com/kelly-su/FocusFlow/actions/workflows/tests.yml)
 
 **A cross-platform data pipeline that unifies Spotify listening data with Google Calendar events to reveal how music consumption patterns shift across daily productivity contexts.**
 
