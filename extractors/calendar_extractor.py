@@ -44,10 +44,11 @@ class CalendarExtractor:
                 creds.refresh(Request())
             else:
                 if not config.GOOGLE_CREDENTIALS_FILE.exists():
-                    print("❌ Error: credentials.json not found in project root.")
-                    print("   Download it from Google Cloud Console → Credentials → OAuth 2.0 Client IDs")
-                    sys.exit(1)
-
+                    raise FileNotFoundError(
+                    "credentials.json not found in project root. Download it from "
+                    "Google Cloud Console → Credentials → OAuth 2.0 Client IDs"
+                )
+                   
                 print("\n📅 Google Calendar authorization required.")
                 print("A browser window will open — log in and approve access.\n")
                 flow = InstalledAppFlow.from_client_secrets_file(
