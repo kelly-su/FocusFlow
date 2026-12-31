@@ -212,9 +212,12 @@ class SpotifyExtractor:
                 print(f"  Rate limited. Waiting {retry_after}s...")
                 time.sleep(retry_after)
             elif response.status_code == 401:
-                # Token expired — refresh and retry
-                self.auth.access_token = None
-                self.auth.expires_at = 0
+                # Token rejected: get a new one, then let the loop retry
+                if not self.auth._refresh_access_token():
+                    raise Exception(
+                        "Spotify rejected the saved token and it could not be refreshed. "
+                        "Delete data/spotify_token.json and run again to sign in."
+                    )
             else:
                 print(f"  API error {response.status_code}: {response.text[:200]}")
                 if attempt < retries - 1:
