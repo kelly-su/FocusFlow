@@ -24,38 +24,38 @@ By unifying two APIs with fundamentally different data models — Spotify's poin
 ## Architecture
 
 ```
-┌─────────────────┐     ┌──────────────────────┐
-│  Spotify Web API │     │  Google Calendar API  │
-│  (OAuth 2.0)     │     │  (OAuth 2.0)          │
-└────────┬────────┘     └──────────┬───────────┘
-         │                         │
-         ▼                         ▼
-┌─────────────────┐     ┌──────────────────────┐
-│ Spotify Extractor│     │ Calendar Extractor    │
-│ • Recently played│     │ • Event retrieval     │
-│ • Artist genres  │     │ • Pagination          │
-│ • Deduplication  │     │ • Recurring expansion │
-└────────┬────────┘     └──────────┬───────────┘
-         │                         │
-         ▼                         ▼
-┌──────────────────────────────────────────────┐
-│              Transform Layer                  │
-│  • Context Classifier (regex rules)           │
-│  • Genre Mapper (manual + API fallback)       │
-│  • Overlap Engine (timestamp intersection)    │
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-              ┌────────────────┐
-              │  SQLite / CSV  │
-              │  Unified Data  │
-              └────────┬───────┘
-                       │
-                       ▼
-              ┌────────────────┐
-              │   Streamlit    │
-              │   Dashboard    │
-              └────────────────┘
+┌─────────────────────┐     ┌─────────────────────────┐
+│  Spotify Web API    │     │  Google Calendar API    │
+│  (OAuth 2.0)        │     │  (OAuth 2.0)            │
+└──────────┬──────────┘     └────────────┬────────────┘
+           │                             │
+           ▼                             ▼
+┌─────────────────────┐     ┌─────────────────────────┐
+│  Spotify Extractor  │     │  Calendar Extractor     │
+│  • Recently played  │     │  • Event retrieval      │
+│  • Artist genres    │     │  • Pagination           │
+│  • Deduplication    │     │  • Recurring expansion  │
+└──────────┬──────────┘     └────────────┬────────────┘
+           │                             │
+           ▼                             ▼
+┌─────────────────────────────────────────────────────┐
+│                   Transform Layer                   │
+│  • Context Classifier (regex rules)                 │
+│  • Genre Mapper (manual + API fallback)             │
+│  • Overlap Engine (timestamp intersection)          │
+└──────────────────────────┬──────────────────────────┘
+                           │
+                           ▼
+                  ┌─────────────────┐
+                  │  SQLite / CSV   │
+                  │  Unified Data   │
+                  └────────┬────────┘
+                           │
+                           ▼
+                  ┌─────────────────┐
+                  │    Streamlit    │
+                  │    Dashboard    │
+                  └─────────────────┘
 ```
 
 ---
